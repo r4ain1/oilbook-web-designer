@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oil Book 风格示例 · AI 工具速览</title>
+<style>
+  :root { --paper:#faf6ef; --ink:#221d16; --muted:#6f675c; --line:#e3dccf; --accent:#9a6b2f; --card:#fffdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  header.top { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--line); }
+  nav { display:flex; align-items:center; gap:14px; padding:12px 20px; white-space:nowrap; overflow:hidden; }
+  nav .brand { font-weight:800; font-size:18px; }
+  nav .domain { border:1px dashed var(--accent); border-radius:999px; padding:2px 10px; color:var(--accent); font-size:12px; }
+  nav .links { display:flex; gap:14px; }
+  nav .links button, .density button { background:none; border:0; cursor:pointer; font-size:14px; color:var(--ink); padding:6px 4px; }
+  nav .links button.active { color:var(--accent); font-weight:700; border-bottom:2px solid var(--accent); }
+  nav .density { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  nav .density button { border:1px solid var(--line); border-radius:999px; padding:4px 10px; }
+  nav .density button.active { background:var(--ink); color:#fff; }
+  @media (max-width:1420px) { nav .domain { display:none; } }
+  main { padding:20px; }
+  h1 { font-family:Georgia,"Songti SC",serif; margin:6px 0 4px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .toolbar input, .toolbar select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:14px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .grid.dense8 { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); }
+  .grid.dense16 { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; }
+  .card .no { font-size:12px; color:var(--accent); font-weight:700; letter-spacing:1px; }
+  .card h3 { margin:0; font-size:17px; }
+  .card .who { font-size:13px; color:var(--muted); margin:0; }
+  .rc-quote { border-left:3px solid var(--accent); background:#f6efe3; padding:10px 12px; margin:0; }
+  .rc-quote-inner { font-family:Georgia,"Songti SC",serif; font-style:italic; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; }
+  .compare b { display:block; margin-bottom:2px; }
+  .compare .bad { color:#8a5a1d; }
+  .card a { color:var(--accent); font-size:13px; }
+  .shelf { display:flex; gap:18px; flex-wrap:wrap; perspective:900px; }
+  .book { width:150px; height:210px; background:linear-gradient(135deg,#7a4a21,#a97c46); color:#fff; border-radius:4px 10px 10px 4px; padding:18px 14px; cursor:pointer; transform:rotateY(-18deg); box-shadow:8px 8px 0 rgba(0,0,0,.12); display:flex; flex-direction:column; }
+  .book:hover { transform:rotateY(-6deg) translateY(-6px); }
+  .book .no { font-size:12px; opacity:.8; }
+  .book h3 { font-family:Georgia,serif; margin:8px 0; }
+  .reader { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; overflow:auto; z-index:30; }
+  .reader.open { display:block; }
+  .reader .page { max-width:1080px; margin:40px auto; background:#fffdf8; border-radius:12px; padding:32px 40px; position:relative; }
+  .reader .toc { position:sticky; top:0; float:left; font-size:13px; color:var(--muted); }
+  .reader.serif .page { font-family:Georgia,"Songti SC",serif; }
+  .reader .controls { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .reader .controls button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; cursor:pointer; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; display:none; z-index:50; font-size:14px; }
+  .drawer { position:fixed; right:0; top:0; bottom:0; width:280px; background:#fff; border-left:1px solid var(--line); padding:20px; display:none; z-index:40; overflow:auto; }
+  .drawer.open { display:block; }
+  .note { font-size:12px; color:var(--muted); margin-top:18px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <nav>
+    <span class="brand">Oil Book 示例</span>
+    <span class="domain">demo.oilbook.example</span>
+    <span class="links">
+      <button type="button" data-action="view" data-view="home" class="active">首页</button>
+      <button type="button" data-action="view" data-view="cards">速览卡片</button>
+      <button type="button" data-action="view" data-view="shelf">3D 书架</button>
+      <button type="button" data-action="view" data-view="library">全量检索库</button>
+    </span>
+    <span class="density">
+      <button type="button" data-action="density" data-density="" class="active">标准</button>
+      <button type="button" data-action="density" data-density="dense8">紧凑·8栏+</button>
+      <button type="button" data-action="density" data-density="dense16">超密·16栏+</button>
+      <button type="button" data-action="bookmarks">书签</button>
+    </span>
+  </nav>
+</header>
+<main>
+  <h1>AI 工具速览</h1>
+  <p class="sub">示例数据（虚构条目，仅演示版式与交互） · 共 6 条 · 数据来源见每条核验链接</p>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜索工具、场景、关键词…" aria-label="搜索">
+    <select id="pageSize" aria-label="每页条数">
+      <option value="32">每页 32</option>
+      <option value="64">每页 64</option>
+      <option value="128">每页 128</option>
+      <option value="all">全量</option>
+    </select>
+    <button type="button" data-action="export">导出 CSV</button>
+  </div>
+  <section id="cardsView"><div class="grid" id="grid"></div></section>
+  <section id="shelfView" style="display:none"><div class="shelf" id="shelf"></div></section>
+  <p class="note">详情阅读页独立保持 max-width: 1080px 居中，不跟随列表页铺满带鱼屏。收藏保存在本地浏览器中，沙盒环境下静默跳过。</p>
+</main>
+<div class="reader" id="reader">
+  <div class="page">
+    <div class="controls">
+      <button type="button" data-action="closeReader">关闭</button>
+      <button type="button" data-action="fontToggle">衬线 / 非衬线</button>
+      <button type="button" data-action="fontSize" data-delta="-1">A-</button>
+      <button type="button" data-action="fontSize" data-delta="1">A+</button>
+      <button type="button" data-action="bookmark">收藏</button>
+    </div>
+    <div class="toc">§ 目录 · 适合谁 / 引言 / 核心价值 / 注意点 / 原文</div>
+    <div id="readerBody"></div>
+  </div>
+</div>
+<aside class="drawer" id="drawer">
+  <h2>收藏书签</h2>
+  <div id="bookmarkList"></div>
+  <button type="button" data-action="closeDrawer">关闭</button>
+</aside>
+<div id="toast" role="status"></div>
+<script type="application/json" id="data">[
+ {"no":"01","title":"示例工具 A","who":"适合：每天要批量改代码的开发者","quote":"一句话：改得多、改得稳，适合当执行主力。","value":"核心价值：批量执行快；用法：接上订阅后直接下达任务。","pitfalls":"注意点：沟通感偏弱，复杂需求要先拆小。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"},
+ {"no":"02","title":"示例工具 B","who":"适合：做规划、写方案的产品同学","quote":"一句话：聊得明白，规划和设计是强项。","value":"核心价值：交流感好；用法：先聊清楚目标再让它出方案。","pitfalls":"注意点：执行类长任务性价比一般。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"},
+ {"no":"03","title":"示例工具 C","who":"适合：需要高频出图的自媒体作者","quote":"一句话：出图又快又准，封面首选。","value":"核心价值：中档画质性价比高；用法：选 Medium 档日常出图。","pitfalls":"注意点：最高画质档成本上升明显。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"},
+ {"no":"04","title":"示例工具 D","who":"适合：要做长文、课程与知识库的作者","quote":"一句话：先搭结构再填内容，适合沉淀。","value":"核心价值：结构清晰；用法：先列大纲再逐节生成。","pitfalls":"注意点：细节事实仍需人工核验。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"},
+ {"no":"05","title":"示例工具 E","who":"适合：预算有限的学生与个人用户","quote":"一句话：免费额度够用，先用起来再说。","value":"核心价值：零成本起步；用法：从免费档验证需求。","pitfalls":"注意点：免费档有额度与速度上限。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"},
+ {"no":"06","title":"示例工具 F","who":"适合：要同时管多个项目的协调者","quote":"一句话：信息汇总一把手，适合当看板。","value":"核心价值：多源聚合；用法：接数据源后按专题路由推送。","pitfalls":"注意点：新源要先跑测试推送防误推。","link":"https://book.oiloil.org","body":"完整原文示例：本条为演示数据，实际使用时替换为真实评测原文。"}
+]</script>
+<script>
+(function () {
+  var items = JSON.parse(document.getElementById("data").textContent);
+  var current = null, fontSize = 16;
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 沙盒环境静默跳过 */ } }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function toast(msg) { var t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(function () { t.style.display = "none"; }, 2200); }
+  function cardHTML(it) {
+    return '<article class="card" data-action="open" data-no="' + it.no + '">'
+      + '<span class="no">' + it.no + '</span><h3>' + it.title + '</h3>'
+      + '<p class="who">' + it.who + '</p>'
+      + '<blockquote class="rc-quote"><span class="rc-quote-inner">' + it.quote + '</span></blockquote>'
+      + '<div class="compare"><div><b>核心价值 &amp; 怎么用</b>' + it.value + '</div>'
+      + '<div class="bad"><b>注意点 &amp; 避坑</b>' + it.pitfalls + '</div></div>'
+      + '<a href="' + it.link + '" target="_blank" rel="noopener">核验直达链接 ↗</a></article>';
+  }
+  function render() {
+    var q = (document.getElementById("q").value || "").toLowerCase();
+    var list = items.filter(function (it) { return (it.title + it.who + it.quote).toLowerCase().indexOf(q) !== -1; });
+    var size = document.getElementById("pageSize").value;
+    if (size !== "all") { list = list.slice(0, parseInt(size, 10)); }
+    document.getElementById("grid").innerHTML = list.map(cardHTML).join("") || "<p>没有匹配的条目。</p>";
+    document.getElementById("shelf").innerHTML = list.map(function (it) {
+      return '<div class="book" data-action="open" data-no="' + it.no + '"><span class="no">' + it.no + '</span><h3>' + it.title + '</h3><span>' + it.who + '</span></div>';
+    }).join("");
+  }
+  function openReader(no) {
+    current = items.filter(function (it) { return it.no === no; })[0];
+    if (!current) { return; }
+    document.getElementById("readerBody").innerHTML =
+      "<h2>" + current.no + " · " + current.title + "</h2><p>" + current.who + "</p>"
+      + "<blockquote class='rc-quote'><span class='rc-quote-inner'>" + current.quote + "</span></blockquote>"
+      + "<h3>§ 核心价值</h3><p>" + current.value + "</p>"
+      + "<h3>§ 注意点</h3><p>" + current.pitfalls + "</p>"
+      + "<h3>§ 完整原文</h3><p>" + current.body + "</p>"
+      + "<p><a href='" + current.link + "' target='_blank' rel='noopener'>核验直达链接 ↗</a></p>";
+    document.getElementById("reader").classList.add("open");
+  }
+  function bookmarks() { try { return JSON.parse(read("oilbook-bookmarks") || "[]"); } catch (e) { return []; } }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) { return; }
+    var a = el.getAttribute("data-action");
+    if (a === "open") { openReader(el.getAttribute("data-no")); }
+    else if (a === "view") {
+      document.querySelectorAll("[data-action='view']").forEach(function (b) { b.classList.remove("active"); });
+      el.classList.add("active");
+      var v = el.getAttribute("data-view");
+      document.getElementById("cardsView").style.display = (v === "shelf") ? "none" : "block";
+      document.getElementById("shelfView").style.display = (v === "shelf") ? "block" : "none";
+    }
+    else if (a === "density") {
+      document.querySelectorAll("[data-action='density']").forEach(function (b) { b.classList.remove("active"); });
+      el.classList.add("active");
+      document.getElementById("grid").className = "grid " + el.getAttribute("data-density");
+      toast("已切换密度：" + el.textContent);
+    }
+    else if (a === "export") {
+      var csv = "编号,标题,适合谁,核心价值,注意点,链接\n" + items.map(function (it) {
+        return [it.no, it.title, it.who, it.value, it.pitfalls, it.link].map(function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\n");
+      var blob = new Blob(["\ufeff" + csv], { type: "text/csv" });
+      var aEl = document.createElement("a");
+      aEl.href = URL.createObjectURL(blob); aEl.download = "oilbook-demo.csv"; aEl.click();
+      toast("CSV 已导出");
+    }
+    else if (a === "closeReader") { document.getElementById("reader").classList.remove("open"); }
+    else if (a === "fontToggle") { document.getElementById("reader").classList.toggle("serif"); }
+    else if (a === "fontSize") {
+      fontSize = Math.max(13, Math.min(22, fontSize + parseInt(el.getAttribute("data-delta"), 10)));
+      document.querySelector("#reader .page").style.fontSize = fontSize + "px";
+    }
+    else if (a === "bookmark") {
+      if (!current) { return; }
+      var list = bookmarks();
+      if (list.indexOf(current.no) === -1) { list.push(current.no); store("oilbook-bookmarks", JSON.stringify(list)); toast("已收藏 " + current.title); }
+      else { toast("已在收藏中"); }
+    }
+    else if (a === "bookmarks") {
+      var list2 = bookmarks();
+      document.getElementById("bookmarkList").innerHTML = list2.length
+        ? list2.map(function (no) { var it = items.filter(function (x) { return x.no === no; })[0]; return it ? "<p>" + it.no + " · " + it.title + "</p>" : ""; }).join("")
+        : "<p>暂无收藏。</p>";
+      document.getElementById("drawer").classList.add("open");
+    }
+    else if (a === "closeDrawer") { document.getElementById("drawer").classList.remove("open"); }
+  });
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("pageSize").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
